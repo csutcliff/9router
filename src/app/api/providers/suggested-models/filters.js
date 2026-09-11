@@ -18,6 +18,15 @@ export const FILTERS = {
       .map((m) => ({ id: m.id, name: m.name, contextLength: m.context_length }))
       .sort((a, b) => b.contextLength - a.contextLength),
 
+  // Full chat-model catalog, unfiltered and uncapped. Feeds the Add Model
+  // dialog's autocomplete (see fullModelsFetcher), not the suggested-models
+  // button grid. Bare /v1/models already excludes embedding/tts/stt/image-only
+  // entries, so no extra filtering is needed.
+  "openrouter-all": (models) =>
+    models
+      .map((m) => ({ id: m.id, name: m.name, contextLength: m.context_length }))
+      .sort((a, b) => a.name.localeCompare(b.name)),
+
   "opencode-free": (models) =>
     models
       .filter((m) => (m.id?.endsWith("-free") || KNOWN_FREE_OPENCODE_MODELS.includes(m.id)) && !DEAD_FREE_OPENCODE_MODELS.has(m.id))

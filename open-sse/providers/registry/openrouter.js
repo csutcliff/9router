@@ -87,7 +87,10 @@ export default {
     baseUrl: "https://openrouter.ai/api/v1/videos",
     headers: {"HTTP-Referer":"https://endpoint-proxy.local","X-Title":"Endpoint Proxy"},
   },
+  // modelsFetcher feeds the small suggested-models button grid (free tier only).
+  // fullModelsFetcher feeds the Add Model dialog's autocomplete.
   modelsFetcher: { url: "https://openrouter.ai/api/v1/models", type: "openrouter-free" },
+  fullModelsFetcher: { url: "https://openrouter.ai/api/v1/models", type: "openrouter-all" },
   passthroughModels: true,
   features: { usage: true, usageApikey: true },
 };

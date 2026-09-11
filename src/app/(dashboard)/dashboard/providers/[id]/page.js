@@ -82,6 +82,7 @@ export default function ProviderDetailPage() {
   const [autoPing, setAutoPing] = useState({ enabled: false, connections: {}, schedules: {} });
   const [scheduleConnection, setScheduleConnection] = useState(null);
   const [suggestedModels, setSuggestedModels] = useState([]);
+  const [fullModelCatalog, setFullModelCatalog] = useState([]);
   const [liveModels, setLiveModels] = useState([]);
   const [refreshingModels, setRefreshingModels] = useState(false);
   const [lastModelSync, setLastModelSync] = useState(null);
@@ -542,6 +543,18 @@ export default function ProviderDetailPage() {
     });
     return () => { cancelled = true; };
   }, [providerId, loading, catalogId]);
+
+  // Uncapped catalog for the Add Model dialog's autocomplete, separate from the
+  // suggested-models button grid above.
+  useEffect(() => {
+    const fetcher = (OAUTH_PROVIDERS[providerId] || APIKEY_PROVIDERS[providerId] || FREE_PROVIDERS[providerId] || FREE_TIER_PROVIDERS[providerId])?.fullModelsFetcher;
+    if (!fetcher) return;
+    let cancelled = false;
+    fetchSuggestedModels(fetcher).then((models) => {
+      if (!cancelled) setFullModelCatalog(models);
+    });
+    return () => { cancelled = true; setFullModelCatalog([]); };
+  }, [providerId]);
 
   const handleSetAlias = async (modelId, alias, providerAliasOverride = providerAlias) => {
     const fullModel = `${providerAliasOverride}/${modelId}`;
@@ -2009,6 +2022,7 @@ export default function ProviderDetailPage() {
           isOpen={showAddCustomModel}
           providerAlias={providerStorageAlias}
           providerDisplayAlias={providerDisplayAlias}
+          modelOptions={fullModelCatalog}
           onSave={async (modelId, type, caps, transport) => {
             await handleAddCustomModel(modelId, type, providerStorageAlias, caps, transport);
             setShowAddCustomModel(false);
