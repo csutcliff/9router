@@ -5,7 +5,7 @@ import localDevice, { fetchLocalDeviceVoices } from "./localDevice.js";
 import elevenlabs, { fetchElevenLabsVoices, fetchElevenLabsModels } from "./elevenlabs.js";
 import openai from "./openai.js";
 import xai from "./xai.js";
-import openrouter from "./openrouter.js";
+import openrouter, { fetchOpenRouterTtsModels } from "./openrouter.js";
 import gemini, { fetchGeminiVoices } from "./gemini.js";
 import xiaomiMimo from "./xiaomi-mimo.js";
 import selfhostedTts from "./selfhostedTts.js";
@@ -59,7 +59,8 @@ export const VOICE_FETCHERS = {
   "local-device": fetchLocalDeviceVoices,
   elevenlabs: fetchElevenLabsVoices,
   gemini: fetchGeminiVoices,
+  openrouter: fetchOpenRouterTtsModels,
 };
 
 // Re-export for backward compat
-export { fetchEdgeTtsVoices, fetchLocalDeviceVoices, fetchElevenLabsVoices, fetchElevenLabsModels, fetchGeminiVoices };
+export { fetchEdgeTtsVoices, fetchLocalDeviceVoices, fetchElevenLabsVoices, fetchElevenLabsModels, fetchGeminiVoices, fetchOpenRouterTtsModels };

@@ -5,6 +5,22 @@ import { parseModelVoice, responseToBase64 } from "./_base.js";
 const { baseUrl, defaultModel, headers } = PROVIDER_MEDIA.openrouter.ttsConfig;
 const { voices } = TTS_MODELS_CONFIG.openrouter;
 
+// Live speech-model list for GET /api/media-providers/tts/voices.
+export async function fetchOpenRouterTtsModels(apiKey) {
+  if (!apiKey) return [];
+  const res = await fetch("https://openrouter.ai/api/v1/models?output_modalities=speech", {
+    headers: { "Authorization": `Bearer ${apiKey}` },
+  });
+  if (!res.ok) return [];
+  const { data } = await res.json().catch(() => ({ data: [] }));
+  return (data || []).map((m) => ({
+    voice_id: m.id,
+    name: m.name || m.id,
+    // OpenRouter gives no per-language voice metadata here: leave it blank.
+    labels: { language: "", gender: "" },
+  }));
+}
+
 export default {
   async synthesize(text, model, credentials, responseFormat, { options = {} } = {}) {
     if (!credentials?.apiKey) throw new Error("No OpenRouter API key configured");
