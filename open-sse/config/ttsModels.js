@@ -133,6 +133,8 @@ export const TTS_MODELS_CONFIG = {
     voices: {
       "elevenlabs/eleven-v4-turbo": OPENROUTER_ELEVENLABS_VOICES,
       "fish-audio/drama-3": [],
+      // Callable by id only. OpenRouter rejects Kokoro requests without a voice.
+      "hexgrad/kokoro-82m": [{ id: "af_alloy", name: "Alloy", type: "tts" }],
       "openai/gpt-4o-mini-tts": VOICES_FULL,
       "openai/tts-1":           VOICES_STANDARD,
       "openai/tts-1-hd":        VOICES_STANDARD,

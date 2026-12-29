@@ -85,6 +85,15 @@ it("preserves the model/voice route and the JSON audio envelope", async () => {
   expect(requestBody()).toEqual({ model: ELEVEN, input: INPUT, voice: "liam", response_format: "mp3" });
 });
 
+it("sends a Kokoro voice when the request names none", async () => {
+  const response = await speech("hexgrad/kokoro-82m");
+
+  expect(response.status).toBe(200);
+  expect(requestBody()).toEqual({
+    model: "hexgrad/kokoro-82m", input: INPUT, voice: "af_alloy", response_format: "mp3",
+  });
+});
+
 it("advertises the models and chooses a documented default voice when available", async () => {
   const response = await speech(ELEVEN);
 
