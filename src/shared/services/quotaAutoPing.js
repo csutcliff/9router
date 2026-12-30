@@ -177,7 +177,8 @@ async function sendCodexPing(connection, providerConfig, proxyOptions, deps) {
     },
   });
   if (!response.ok) {
-    try { await response.body?.cancel?.(); } catch { /* noop */ }
+    const reason = await response.text?.().catch(() => "");
+    console.warn(`[AutoPing] codex ${providerConfig.pingModel}: ${response.status} ${String(reason || "").slice(0, 200)}`);
     return false;
   }
 

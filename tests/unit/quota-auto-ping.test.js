@@ -37,7 +37,7 @@ vi.mock("@/shared/constants/config", () => ({
         resetAtDriftMs: 30000,
         minPingIntervalMs: 600000,
         skipWhenBlockingQuotaExhausted: true,
-        pingModel: "gpt-5.6-terra",
+        pingModel: "gpt-6-luna",
         pingText: "hi",
         pingInstructions: "Reply with OK.",
         pingReasoningEffort: "none",
@@ -278,7 +278,7 @@ describe("quota auto-ping", () => {
     expect(deps.updateProviderConnection).not.toHaveBeenCalled();
   });
 
-  it("sends one tiny gpt-5.6-terra Codex request through the executor", async () => {
+  it("sends one tiny gpt-6-luna Codex request through the executor", async () => {
     deps.getSettings.mockResolvedValue({ codexAutoPing: { connections: { "codex-1": true } } });
     deps.getProviderConnections.mockImplementation(async ({ provider }) => (
       provider === "codex"
@@ -295,7 +295,7 @@ describe("quota auto-ping", () => {
     const executor = deps.getExecutor.mock.results[0].value;
     expect(deps.getExecutor).toHaveBeenCalledWith("codex");
     expect(executor.execute).toHaveBeenCalledWith(expect.objectContaining({
-      model: "gpt-5.6-terra",
+      model: "gpt-6-luna",
       stream: true,
       credentials: expect.objectContaining({
         accessToken: "token",
@@ -303,7 +303,7 @@ describe("quota auto-ping", () => {
         providerSpecificData: { workspaceId: "ws-1" },
       }),
       body: {
-        model: "gpt-5.6-terra",
+        model: "gpt-6-luna",
         input: [{
           type: "message",
           role: "user",
@@ -320,6 +320,27 @@ describe("quota auto-ping", () => {
       lastPingedResetAt: "2026-01-01T17:01:00.000Z",
       lastPingedResetKey: "2026-01-01T17:01:00.000Z",
     }));
+  });
+
+  it("logs why Codex rejected the ping and does not mark it as sent", async () => {
+    deps.getSettings.mockResolvedValue({ codexAutoPing: { connections: { "codex-1": true } } });
+    deps.getProviderConnections.mockImplementation(async ({ provider }) => (
+      provider === "codex" ? [{ id: "codex-1", provider: "codex", authType: "oauth", accessToken: "token" }] : []
+    ));
+    state.resetCache["codex:codex-1"] = "2026-01-01T17:00:00.000Z";
+    getCodexUsage.mockResolvedValue({
+      quotas: { session: { used: 1, total: 100, remaining: 99, resetAt: "2026-01-01T17:01:00.000Z" } },
+    });
+    deps.getExecutor.mockReturnValue({
+      execute: vi.fn().mockResolvedValue({ response: { ok: false, status: 400, text: async () => "model is not supported" } }),
+    });
+    const warn = vi.spyOn(console, "warn").mockImplementation(() => {});
+
+    await runQuotaAutoPingTick(deps, state);
+
+    expect(warn).toHaveBeenCalledWith(expect.stringContaining("400 model is not supported"));
+    expect(deps.updateProviderConnection).not.toHaveBeenCalled();
+    warn.mockRestore();
   });
 
   it("does not ping same Codex reset twice when seconds drift", async () => {
